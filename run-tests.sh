@@ -40,7 +40,12 @@ fail=0
 echo "checking the QML"
 if [ -n "$QMLLINT" ]; then
     echo "using $QMLLINT"
-    if ! output=$("$QMLLINT" LockSurface.qml Wallpaper.qml 2>&1); then
+    # qmllint exits non-zero for warnings too (unqualified access inside the
+    # inline PowerButton component) on some Qt versions, and those are
+    # noise here: what matters is a syntax-class diagnostic, which would
+    # mean the file does not load.
+    output=$("$QMLLINT" LockSurface.qml Wallpaper.qml 2>&1) || true
+    if printf '%s' "$output" | grep -qE '^Error:|\[syntax'; then
         echo "$output"
         echo "FAIL  — the surface's plain QML did not parse"
         fail=$((fail + 1))
