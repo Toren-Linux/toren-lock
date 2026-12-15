@@ -1,0 +1,17 @@
+# Qt/QML build and cache artifacts
+*.qmlc
+*.jsc
+.qmlcache/
+.qmltypes
+qmldir.cache
+
+# Test and build output
+build/
+tests/build/
+*.log
+*.tap
+
+# Editor and OS noise
+*~
+.swp
+.DS_Store
