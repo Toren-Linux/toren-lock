@@ -85,6 +85,23 @@ ShellRoot {
         onTriggered: Qt.quit()
     }
 
+    // Unlock the login keyring with the same password, as the desktop
+    // shell's lock does. The script only exists on a Toren system, so the
+    // command is a no-op elsewhere; the password travels in the environment,
+    // never in the command string.
+    Process {
+        id: keyringProc
+
+        function unlock(password) {
+            exec({
+                "environment": {
+                    "UNLOCK_PASSWORD": password
+                },
+                "command": ["sh", "-c", "[ -x /usr/share/toren/shell-desktop/scripts/keyring/unlock.sh ] && exec /usr/share/toren/shell-desktop/scripts/keyring/unlock.sh"]
+            });
+        }
+    }
+
     PamContext {
         id: pam
 
@@ -96,6 +113,7 @@ ShellRoot {
         onCompleted: result => {
             root.busy = false;
             if (result === PamResult.Success) {
+                keyringProc.unlock(root.password);
                 root.locked = false;
                 quitTimer.start();
                 return;

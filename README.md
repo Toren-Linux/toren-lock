@@ -4,6 +4,12 @@ Toren OS's portable static-wallpaper lock and login surface: one still picture,
 one password field, and PAM. Plain QML over Quickshell, with no dependence on
 the rest of the Toren desktop.
 
+Toren Lock is the **default lock screen in Toren OS**. `toren-shell lock`
+starts it first; the desktop shell's own lock surface is the next fallback,
+and `hyprlock` is only the last resort on a machine with neither. Safe Mode
+binds Super+L straight to `toren-lock`. The login screen uses the same still
+wallpaper rules through `toren greeter wallpaper`.
+
 Toren OS vendors these same files at `session/toren-lock/` in the
 [Toren Linux](https://github.com/Toren-Linux/Toren-Linux) tree. This repository
 is the standalone home of the surface; see [VENDORED.md](VENDORED.md).
@@ -59,7 +65,8 @@ what the lock draws.
 ## Unlocking
 
 The password goes to PAM through Quickshell's `PamContext`, the same path the
-Toren desktop's own lock uses. On success the session lock is released, a frame
+Toren desktop's own lock uses. On success the login keyring is unlocked with
+the same password (on Toren systems), the session lock is released, a frame
 is allowed for the compositor to drop the surface, and the process exits. A
 wrong password clears the field and says so.
 
@@ -97,6 +104,12 @@ Lints `LockSurface.qml` and `Wallpaper.qml` with `qmllint` and runs
 tests load the real surface against stand-ins for Quickshell: no PAM, no
 compositor, no session lock. Both tools are optional — the script says it
 skipped and exits 0 when they are absent, and exits non-zero when a check fails.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` installs the Qt 6 developer tools on Ubuntu,
+parses every shell script, lints the QML, runs `tests/lock_test.qml`, and
+checks that no legacy upstream naming has crept back into the tree.
 
 ## Licence
 
